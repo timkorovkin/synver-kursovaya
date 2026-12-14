@@ -1,0 +1,12 @@
+// Три обедающих философа: каждый берёт сначала левую, затем правую вилку.
+// Достижимо состояние, где у каждого занята левая вилка (тупик).
+shared bool f0 = false;
+shared bool f1 = false;
+shared bool f2 = false;
+
+process Ph0 { loop { think: skip; left: await (!f0) { f0 = true; } right: await (!f1) { f1 = true; } eat: skip; put: f0 = false; f1 = false; } }
+process Ph1 { loop { think: skip; left: await (!f1) { f1 = true; } right: await (!f2) { f2 = true; } eat: skip; put: f1 = false; f2 = false; } }
+process Ph2 { loop { think: skip; left: await (!f2) { f2 = true; } right: await (!f0) { f0 = true; } eat: skip; put: f2 = false; f0 = false; } }
+
+spec nodead: deadlock_free;
+spec neighbours: G !(Ph0@eat && Ph1@eat);

@@ -1,0 +1,25 @@
+// Шаблон синтеза: найти протокол взаимного исключения для двух процессов.
+hole order in { "flag$i = true; turn = ??val;", "turn = ??val; flag$i = true;" };
+hole val   in { "$i", "$j" };
+hole guard in { "true", "!flag$j", "turn == $i", "turn == $j",
+                "!flag$j || turn == $i", "!flag$j && turn == $i",
+                "flag$j || turn == $i", "!flag$j || turn == $j" };
+
+shared bool flag0 = false;
+shared bool flag1 = false;
+shared int[0..1] turn = 0;
+
+process P[2] {
+  loop {
+    noncritical: skip;
+    try:         ??order
+                 await (??guard);
+    critical:    skip;
+    exit:        flag$i = false;
+  }
+}
+
+spec mutex: G !(P0@critical && P1@critical);
+spec live0: G (P0@try -> F P0@critical);
+spec live1: G (P1@try -> F P1@critical);
+spec nodead: deadlock_free;

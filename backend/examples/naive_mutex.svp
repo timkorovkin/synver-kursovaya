@@ -1,0 +1,16 @@
+// Наивный протокол: проверка флага и его установка — две отдельные команды.
+// Взаимное исключение нарушается; система покажет кратчайший контрпример.
+shared bool flag0 = false;
+shared bool flag1 = false;
+
+process P[2] {
+  loop {
+    noncritical: skip;
+    check:       await (!flag$j);
+    set:         flag$i = true;
+    critical:    skip;
+    exit:        flag$i = false;
+  }
+}
+
+spec mutex: G !(P0@critical && P1@critical);

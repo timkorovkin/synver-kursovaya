@@ -1,0 +1,9 @@
+// Производитель и потребитель с буфером на две ячейки.
+shared int[0..2] count = 0;
+
+process Producer { loop { produce: await (count < 2) { count = count + 1; } } }
+process Consumer { loop { consume: await (count > 0) { count = count - 1; } } }
+
+spec bounded: G (count >= 0 && count <= 2);
+spec nodead: deadlock_free;
+spec consumes: G F Consumer@consume;

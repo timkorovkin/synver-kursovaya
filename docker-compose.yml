@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: synver
+      POSTGRES_PASSWORD: synver
+      POSTGRES_DB: synver
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synver"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://synver:synver@db:5432/synver
+      SECRET_KEY: ${SECRET_KEY:-change-me-please}
+      MAX_STATES: ${MAX_STATES:-1000000}
+      TASK_TIMEOUT_S: ${TASK_TIMEOUT_S:-60}
+      TASK_MEMORY_MB: ${TASK_MEMORY_MB:-512}
+      WORKERS: ${WORKERS:-2}
+      CORS_ORIGINS: http://localhost:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  dbdata:

@@ -1,0 +1,19 @@
+// Алгоритм Петерсона для двух процессов.
+shared bool flag0 = false;
+shared bool flag1 = false;
+shared int[0..1] turn = 0;
+
+process P[2] {
+  loop {
+    noncritical: skip;
+    try:         flag$i = true;
+                 turn = $j;
+                 await (!flag$j || turn == $i);
+    critical:    skip;
+    exit:        flag$i = false;
+  }
+}
+
+spec mutex: G !(P0@critical && P1@critical);
+spec live0: G (P0@try -> F P0@critical);   // без справедливости нарушается
+spec nodead: deadlock_free;
